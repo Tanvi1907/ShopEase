@@ -115,22 +115,33 @@
       <div id="cart-items"></div>
        <p id="cart-total">Total: ₹0</p>
        <button onclick="checkout()">Proceed to Checkout</button>
-    <section class="products">
-        <h2>Our Products</h2>
-        <div id="product-list">Loading products...</div>
-    </section>
 
-    <footer>
-        <p>© 2026 ShopEase. All rights reserved.</p>
-    </footer>
+<button onclick="loadOrders()">My Orders</button>
 
-    <script>
+<div id="orders-section" style="margin-top: 20px;">
+    <h2>My Orders</h2>
+    <div id="orders-list">Click My Orders to view your orders.</div>
+</div>
+
+<section class="products">
+    <h2>Our Products</h2>
+    <div id="product-list">Loading products...</div>
+</section>
+
+<footer>
+    <p>© 2026 ShopEase. All rights reserved.</p>
+</footer>
+
+<script>
+
+    
+
+   
         async function loadProducts() {
             const productList = document.getElementById("product-list");
 
-            try {
-                const response = await fetch("http://localhost:8082/api/products");
-
+            try {               
+          const response = await fetch("http://127.0.0.1:8082/api/products");
                 if (!response.ok) {
                     throw new Error("Unable to fetch products");
                 }
@@ -159,10 +170,7 @@
             }
         }
 
-
-
 let cart = [];
-
 
 function addToCart(productName, price) {
     cart.push({ name: productName, price: price });
@@ -191,21 +199,79 @@ function updateCart() {
         "Total: ₹" + total;
 }
 
-function checkout() {
+async function checkout() {
     if (cart.length === 0) {
         alert("Your cart is empty!");
         return;
     }
 
-    alert("Order placed successfully!");
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
 
-    cart = [];
-    document.getElementById("cart-count").innerText = "Cart: 0";
-    document.getElementById("cart-items").innerHTML = "";
-    document.getElementById("cart-total").innerText = "Total: ₹0";
+    try {
+        const response = await fetch("http://127.0.0.1:8082/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                totalAmount: total
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Order could not be saved");
+        }
+
+        const order = await response.json();
+
+        alert("Order placed successfully! Order ID: " + order.id);
+
+        cart = [];
+        updateCart();
+
+    } catch (error) {
+        alert(error.message);
+    }
 }
-    loadProducts();
-    </script>
+
+
+async function loadOrders() {
+    const ordersList = document.getElementById("orders-list");
+
+    ordersList.innerHTML = "Loading orders...";
+
+    try {
+        const response = await fetch("http://127.0.0.1:8082/api/orders");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch orders");
+        }
+
+        const orders = await response.json();
+
+        if (orders.length === 0) {
+            ordersList.innerHTML = "No orders found.";
+            return;
+        }
+
+        ordersList.innerHTML = orders.map(order => `
+            <div class="product-card">
+                <h3>Order #${order.id}</h3>
+                <p>Total Amount: ₹${order.totalAmount}</p>
+                <p>Status: ${order.status}</p>
+                <p>Order Date: ${new Date(order.orderDate).toLocaleString()}</p>
+            </div>
+        `).join("");
+
+    } catch (error) {
+        ordersList.innerHTML = "Orders load nahi ho paye.";
+        console.error(error);
+    }
+}
+
+loadProducts();
+
+ </script>
 
 </body>
 </html>

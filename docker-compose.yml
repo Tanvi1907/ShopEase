@@ -1,0 +1,41 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: shopease-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: shopease_db
+      MYSQL_USER: shopease_user
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./app/backend
+    container_name: shopease-backend
+    ports:
+      - "8082:8082"
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/shopease_db
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build: ./app/frontend
+    container_name: shopease-frontend
+    ports:
+      - "5501:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
