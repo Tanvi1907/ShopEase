@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -12,6 +11,12 @@ pipeline {
         stage('Build Backend') {
             steps {
                 sh 'cd app/backend && bash ./mvnw clean package -DskipTests'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t shopease-backend:jenkins-test -f app/backend/Dockerfile app/backend'
             }
         }
     }
