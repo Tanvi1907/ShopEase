@@ -67,9 +67,11 @@ ShopEase/
 
 ## Project Status
 
-**Current status:** Local application and CI automation implemented.
 
-AWS ECR image publishing, EC2 deployment, Kubernetes orchestration, and integrated monitoring are not part of the completed implementation.
+**Status:** Completed local DevOps CI implementation.
+
+The project includes Docker containerization, Docker Compose orchestration, Jenkins CI pipeline automation, and Trivy security scanning.
+
 
 ## Author
 
