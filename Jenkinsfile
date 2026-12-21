@@ -19,6 +19,12 @@ pipeline {
                 sh 'docker build -t shopease-backend:jenkins-test -f app/backend/Dockerfile app/backend'
             }
         }
+
+        stage('Trivy Security Scan') {
+            steps {
+                sh 'trivy image --timeout 15m --scanners vuln --severity HIGH,CRITICAL --exit-code 1 shopease-backend:jenkins-test'
+            }
+        }
     }
 
     post {
